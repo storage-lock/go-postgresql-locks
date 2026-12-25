@@ -2,6 +2,7 @@ package postgresql_locks
 
 import (
 	"context"
+	"fmt"
 	"database/sql"
 	postgresql_storage "github.com/storage-lock/go-postgresql-storage"
 	storage_lock "github.com/storage-lock/go-storage-lock"
@@ -33,6 +34,9 @@ func NewLockBySqlDBWithOptions(ctx context.Context, db *sql.DB, options *storage
 }
 
 func GetLockFactoryBySqlDB(ctx context.Context, db *sql.DB) (*storage_lock_factory.StorageLockFactory[*sql.DB], error) {
+	if db == nil {
+		return nil, fmt.Errorf("db can not nil")
+	}
 	return globalSqlDbLockFactory.GetOrInit(ctx, db, func(ctx context.Context) (*storage_lock_factory.StorageLockFactory[*sql.DB], error) {
 		connectionManager := postgresql_storage.NewPostgresqlConnectionGetterFromSqlDb(db)
 		options := postgresql_storage.NewPostgresqlStorageOptions().SetConnectionManager(connectionManager)
